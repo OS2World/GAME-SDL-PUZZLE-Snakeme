@@ -671,7 +671,7 @@ void CUIScreen::ProcessDefaultEvent(SDL_Event *ev,SDL_Surface *ScrInfo)
 	keyhit=-1;
 	switch (ev->type)
 	{
-	case SDL_MOUSEMOTION:
+	case SDL_EVENT_MOUSE_MOTION:
 		{
 			mx=ev->motion.x;
 			my=ev->motion.y;
@@ -701,20 +701,20 @@ void CUIScreen::ProcessDefaultEvent(SDL_Event *ev,SDL_Surface *ScrInfo)
 			}
 			break;
 		}
-	case SDL_KEYDOWN:
+	case SDL_EVENT_KEY_DOWN:
 		{
 			// test for tab, ignore if eaten
-			if (!objects[focuswgt]->SendMessage(UIEV_KEYDOWN,ev->key.keysym.sym,0,ScrInfo))
+			if (!objects[focuswgt]->SendMessage(UIEV_KEYDOWN,ev->key.key,0,ScrInfo))
 			{
-				if (ev->key.keysym.sym==SDLK_TAB)
+				if (ev->key.key==SDLK_TAB)
 				{
-					const Uint8 *keys;
+					const bool *keys;
 					Uint8 mousestate=SDL_GetMouseState(&mx,&my);
 					keys = SDL_GetKeyboardState(NULL);
 
 					objects[focuswgt]->SendMessage(UIEV_LOSEFOCUS,0,0,ScrInfo);
 					// SHIFT TAB pour -1, TAB pour +1
-					if (keys[SDL_SCANCODE_LSHIFT] == SDL_PRESSED)
+					if (keys[SDL_SCANCODE_LSHIFT] == true)
 					{
 						focuswgt=(focuswgt+nobject-1)%nobject;
 					}
@@ -724,19 +724,19 @@ void CUIScreen::ProcessDefaultEvent(SDL_Event *ev,SDL_Surface *ScrInfo)
 					}
 					objects[focuswgt]->SendMessage(UIEV_GETFOCUS,RETMOUSEPOS(mx,my),mousestate,ScrInfo);
 				}
-				if (ev->key.keysym.sym==SDLK_RETURN)
+				if (ev->key.key==SDLK_RETURN)
 				{
 					clicked=focuswgt;
 				}
 			}
 			/* keysym.unicode removed in SDL2; approximate with lower byte of sym */
-			char c=(char)(ev->key.keysym.sym & 0xFF);
+			char c=(char)(ev->key.key & 0xFF);
 			keyhit=focuswgt;
 			objects[focuswgt]->SendMessage(UIEV_CHAR,c,0,ScrInfo);
 			SDL_UpdateRect(ScrInfo,0,0,0,0);
 			break;
 		}
-	case SDL_MOUSEBUTTONDOWN:
+	case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		{
 			mx=ev->button.x;
 			my=ev->button.y;
@@ -745,22 +745,22 @@ void CUIScreen::ProcessDefaultEvent(SDL_Event *ev,SDL_Surface *ScrInfo)
 			{
 				if (selunder!=focuswgt)
 				{
-					objects[focuswgt]->SendMessage(UIEV_LOSEFOCUS,RETMOUSEPOS(mx,my),ev->button.state,ScrInfo);
+					objects[focuswgt]->SendMessage(UIEV_LOSEFOCUS,RETMOUSEPOS(mx,my),ev->button.down,ScrInfo);
 					focuswgt=selunder;
-					objects[focuswgt]->SendMessage(UIEV_GETFOCUS,RETMOUSEPOS(mx,my),ev->button.state,ScrInfo);
+					objects[focuswgt]->SendMessage(UIEV_GETFOCUS,RETMOUSEPOS(mx,my),ev->button.down,ScrInfo);
 				}
-				objects[focuswgt]->SendMessage(UIEV_LBUTTONDOWN,RETMOUSEPOS(mx,my),ev->button.state,ScrInfo);
+				objects[focuswgt]->SendMessage(UIEV_LBUTTONDOWN,RETMOUSEPOS(mx,my),ev->button.down,ScrInfo);
 				SDL_UpdateRect(ScrInfo,0,0,0,0);
 			}
 			break;
 		}
-	case SDL_MOUSEBUTTONUP:
+	case SDL_EVENT_MOUSE_BUTTON_UP:
 		{
 			mx=ev->button.x;
 			my=ev->button.y;
 			if (GetMouseOverWidget(mx,my)==focuswgt)
 				clicked=focuswgt;
-			if (objects[focuswgt]->SendMessage(UIEV_LBUTTONUP,RETMOUSEPOS(mx,my),ev->button.state,ScrInfo))
+			if (objects[focuswgt]->SendMessage(UIEV_LBUTTONUP,RETMOUSEPOS(mx,my),ev->button.down,ScrInfo))
 				SDL_UpdateRect(ScrInfo,0,0,0,0);
 		}
 	}

@@ -604,7 +604,7 @@ bool CSnakeLevelEditor::SendMessage(SDL_Event ev,SDL_Surface *si)
 {
 	int mx,my,selwgt;
 
-	if (ev.type==SDL_MOUSEBUTTONDOWN)
+	if (ev.type==SDL_EVENT_MOUSE_BUTTON_DOWN)
 	{
 		IsButDwn=true;
 		mx=ev.button.x;
@@ -740,7 +740,7 @@ bool CSnakeLevelEditor::SendMessage(SDL_Event ev,SDL_Surface *si)
 		omx=mx;
 		omy=my;
 	}
-	if (ev.type==SDL_MOUSEMOTION)
+	if (ev.type==SDL_EVENT_MOUSE_MOTION)
 	{
 		// Note : problwem is HERE !!!
 		
@@ -805,7 +805,7 @@ bool CSnakeLevelEditor::SendMessage(SDL_Event ev,SDL_Surface *si)
 		omx=mx;
 		omy=my;
 	}
-	if (ev.type==SDL_MOUSEBUTTONUP)
+	if (ev.type==SDL_EVENT_MOUSE_BUTTON_UP)
 	{
 		IsButDwn=false;
 		mx=ev.button.x;

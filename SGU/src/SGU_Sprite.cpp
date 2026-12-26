@@ -23,8 +23,12 @@
 #include "SGU_Sprite.h"
 #include "SGU_GenUtils.h"
 #include "SGU_PixelUtils.h"
-#include "SDL.h"
-#include "SDL_endian.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_endian.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +37,7 @@
 	We load a sprite from filename.
 	The sprite format is the one used with MUANG, Urbanit and MGA
 	*/
-bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
+bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat pxlformat)
 {
 	FILE *fp;
 	Uint32 *ptr;
@@ -48,7 +52,7 @@ bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
 	// we read the number of frame
 	fread(&NbFrames,sizeof(Uint32),1,fp);
 	
-	NbFrames = SDL_SwapLE32( NbFrames );
+	NbFrames = SDL_Swap32LE( NbFrames );
 	
 	// we allocate memory for the frame pointer array
 	frames=(tFrame *)malloc(NbFrames*sizeof(tFrame));
@@ -57,12 +61,12 @@ bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
 		// we read this frame information
 		fread(&tmp,sizeof(tOrigFrame),1,fp);
 		
-		tmp.x = SDL_SwapLE32( tmp.x );
-		tmp.y = SDL_SwapLE32( tmp.y );
-		tmp.z = SDL_SwapLE32( tmp.z );
-		tmp.h = SDL_SwapLE32( tmp.h );
-		tmp.w = SDL_SwapLE32( tmp.w );
-		tmp.totalsize = SDL_SwapLE32( tmp.totalsize );
+		tmp.x = SDL_Swap32LE( tmp.x );
+		tmp.y = SDL_Swap32LE( tmp.y );
+		tmp.z = SDL_Swap32LE( tmp.z );
+		tmp.h = SDL_Swap32LE( tmp.h );
+		tmp.w = SDL_Swap32LE( tmp.w );
+		tmp.totalsize = SDL_Swap32LE( tmp.totalsize );
 		
 		
 		// we allocate the memory for the given number of line
@@ -81,7 +85,7 @@ bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
 			// we read this Line information
 			fread(&origf->lines[p].l,sizeof(Sint32),1,fp);
 			
-			origf->lines[p].l = SDL_SwapLE32( origf->lines[p].l );
+			origf->lines[p].l = SDL_Swap32LE( origf->lines[p].l );
 			
 			// we write data at correct location
 			fread(ptr,origf->lines[p].l, sizeof(Sint32) ,fp);
@@ -93,23 +97,8 @@ bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
 		}
 
 		// Ok, create the surface and set the color key
-		frames[n].surface=SDL_CreateRGBSurface(SDL_SRCALPHA|SDL_SRCCOLORKEY|SDL_SWSURFACE,
-												tmp.w,
-												tmp.h,
-												pxlformat->BitsPerPixel,
-												pxlformat->Rmask,
-												pxlformat->Gmask,
-												pxlformat->Bmask,
-												pxlformat->Amask);
-		SDL_SetColorKey(frames[n].surface,SDL_SRCCOLORKEY,SDL_MapRGB(pxlformat,255,0,255));
-		// set palette for surface
-		if (pxlformat->BitsPerPixel==8)
-		{
-			for (p=0;p<255;p++)
-			{
-				memcpy(frames[n].surface->format->palette->colors,pxlformat->palette->colors,256*sizeof(SDL_Color));
-			}
-		}
+		frames[n].surface=SDL_CreateSurface(tmp.w, tmp.h, pxlformat);
+		SDL_SetSurfaceColorKey(frames[n].surface,SDL_SRCCOLORKEY,SDL_MapRGB(pxlformat,255,0,255));
 			
 		frames[n].x=(Sint16)tmp.x;
 		frames[n].y=(Sint16)tmp.y;
@@ -122,7 +111,7 @@ bool SGU_Sprite::Load(const char *filename,SDL_PixelFormat *pxlformat)
 			while (pos<tmp.w)
 			{
 				l=*ptr;
-				l = SDL_SwapLE32( l );
+				l = SDL_Swap32LE( l );
 				ptr++;
 				if (l<0) // we have transparence lines
 				{
@@ -228,7 +217,7 @@ void SGU_Sprite::FreeFrames(void)
 	{
 		for (Uint32 n=0;n<NbFrames;n++)
 		{
-			SDL_FreeSurface(frames[n].surface);
+			SDL_DestroySurface(frames[n].surface);
 		}
 		free (frames);
 	}

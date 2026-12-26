@@ -32,7 +32,7 @@ inline void SGU_GetPixel(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 *r,Uint8 *
 	if ((x<0) || (x>=surface->w) || (y<0) || (y>=surface->h))
 		return;
 
-	bpp = surface->format->BytesPerPixel;
+	bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixel */
@@ -50,12 +50,12 @@ inline void SGU_GetPixel(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 *r,Uint8 *
 				// ignore 24 bpp
                 /*Uint8 nr, ng, nb;
 				
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;*/
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;*/
             }
             //break;
         case 4:
@@ -73,9 +73,9 @@ inline void SGU_SetPixel(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uint8 g,
 	if ((x<0) || (x>=surface->w) || (y<0) || (y>=surface->h))
 		return;
 
-    pixel = SDL_MapRGB(surface->format, r, g, b);
+    pixel = SDL_MapSurfaceRGB(surface, r, g, b);
 
-    bpp = surface->format->BytesPerPixel;
+    bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixel */
@@ -90,12 +90,12 @@ inline void SGU_SetPixel(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uint8 g,
 			{ /* Format/endian independent */
                 Uint8 nr, ng, nb;
 
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;
             }
             break;
         case 4:
@@ -114,7 +114,7 @@ inline void SGU_SetPixelAlpha(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uin
 	if ((x<0) || (x>=surface->w) || (y<0) || (y>=surface->h))
 		return;
 
-    bpp = surface->format->BytesPerPixel;
+    bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixel */
@@ -127,7 +127,7 @@ inline void SGU_SetPixelAlpha(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uin
 				tr=(r*(255-a)+tr*a)>>8;
 				tg=(g*(255-a)+tg*a)>>8;
 				tb=(b*(255-a)+tb*a)>>8;
-				pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+				pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
 				*((Uint8 *)(bits)) = (Uint8)pixel;
 			}
             break;
@@ -138,7 +138,7 @@ inline void SGU_SetPixelAlpha(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uin
 				tr=(r*(255-a)+tr*a)>>8;
 				tg=(g*(255-a)+tg*a)>>8;
 				tb=(b*(255-a)+tb*a)>>8;
-				pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+				pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
                 *((Uint16 *)(bits)) = (Uint16)pixel;
 			}
             break;
@@ -148,15 +148,15 @@ inline void SGU_SetPixelAlpha(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uin
 				SDL_GetRGB(pixel,surface->format,&tr,&tg,&tb);
 				// this stupid code is for endian conveniance
 				/*
-				tr = (pixel>>surface->format->Rshift)&0xFF;
-                tg = (pixel>>surface->format->Gshift)&0xFF;
-                tb = (pixel>>surface->format->Bshift)&0xFF;*/
+				tr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                tg = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                tb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;*/
 				tr=(r*(255-a)+tr*a)>>8;
 				tg=(g*(255-a)+tg*a)>>8;
 				tb=(b*(255-a)+tb*a)>>8;
-                *((bits)+surface->format->Rshift/8) = tr; 
-                *((bits)+surface->format->Gshift/8) = tg;
-                *((bits)+surface->format->Bshift/8) = tb;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = tr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = tg;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = tb;
             }
             break;
         case 4:
@@ -166,7 +166,7 @@ inline void SGU_SetPixelAlpha(SDL_Surface *surface,Sint16 x,Sint16 y,Uint8 r,Uin
 				tr=(r*(255-a)+tr*a)>>8;
 				tg=(g*(255-a)+tg*a)>>8;
 				tb=(b*(255-a)+tb*a)>>8;
-				pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+				pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
 				*((Uint32 *)(bits)) = (Uint32)pixel;
 			}
             break;

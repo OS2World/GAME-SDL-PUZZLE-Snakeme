@@ -12,7 +12,7 @@
 #include "SGU.h"
 #include "SGU_UI.h"
 #ifndef NOSOUND
-	#include <SDL_mixer.h>
+	#include "sdl3_mixer_compat.h"
 #endif
 
 typedef enum

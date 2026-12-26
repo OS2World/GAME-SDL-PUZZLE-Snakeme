@@ -22,7 +22,11 @@
 
 #include "SGU_GenUtils.h"
 #include "SGU_PixelUtils.h"
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 #include <stdlib.h> 
 
@@ -77,9 +81,9 @@ void SGU_HorzLine(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA c)
 	if (l==0)
 		return;
 
-    pixel = SDL_MapRGB(surface->format, r, g, b);
+    pixel = SDL_MapSurfaceRGB(surface, r, g, b);
 
-    bpp = surface->format->BytesPerPixel;
+    bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixels */
@@ -104,12 +108,12 @@ void SGU_HorzLine(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA c)
             Uint8 nr, ng, nb;
 			for (n=0;n<(unsigned)l;n++)
 			{
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;
 				bits+=3;
             }
             break;
@@ -164,9 +168,9 @@ void SGU_VertLine(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA c)
 	if (l==0)
 		return;
 
-    pixel = SDL_MapRGB(surface->format, r, g, b);
+    pixel = SDL_MapSurfaceRGB(surface, r, g, b);
 
-    bpp = surface->format->BytesPerPixel;
+    bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixels */
@@ -191,12 +195,12 @@ void SGU_VertLine(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA c)
             Uint8 nr, ng, nb;
 			for (n=0;n<(unsigned)l;n++)
 			{
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;
 				bits+=surface->pitch;
             }
             break;
@@ -425,8 +429,8 @@ void SGU_FillRect(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 	rect.y=(Sint16)y;
 	rect.w=(Uint16)w;
 	rect.h=(Uint16)h;
-	color=SDL_MapRGB(surface->format,c.R,c.G,c.B);
-	SDL_FillRect(surface,&rect,color);
+	color=SDL_MapSurfaceRGB(surface,c.R,c.G,c.B);
+	SDL_FillSurfaceRect(surface,&rect,color);
 }
 
 void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
@@ -462,7 +466,7 @@ void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 		h-=surface->h-y;
 	}
 
-    bpp = surface->format->BytesPerPixel;
+    bpp = SDL_BYTESPERPIXEL(surface->format);
 	bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;				
 	// Fill with alpha, premult
 	r*=(255-a);
@@ -482,7 +486,7 @@ void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 						tr=(r+tr*a)>>8;
 						tg=(g+tg*a)>>8;
 						tb=(b+tb*a)>>8;
-						pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+						pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
 						*((Uint8 *)(bits)) = (Uint8)pixel;
 						bits+=1;
 					}
@@ -501,7 +505,7 @@ void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 						tr=(r+tr*a)>>8;
 						tg=(g+tg*a)>>8;
 						tb=(b+tb*a)>>8;
-						pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+						pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
 						*((Uint16 *)(bits)) = (Uint16)pixel;
 						bits+=2;
 					}
@@ -515,19 +519,19 @@ void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 					bits = ((Uint8 *)surface->pixels)+(y+cy)*surface->pitch+x*bpp;
 					for (cx=w-1;cx>=0;cx--)
 					{
-						/*pixel = SDL_MapRGB(surface->format, r, g, b);
+						/*pixel = SDL_MapSurfaceRGB(surface, r, g, b);
 						// this stupid code is for endian conveniance
-						tr = (pixel>>surface->format->Rshift)&0xFF;
-						tg = (pixel>>surface->format->Gshift)&0xFF;
-						tb = (pixel>>surface->format->Bshift)&0xFF;*/
+						tr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+						tg = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+						tb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;*/
 						pixel=*((Uint32 *)(bits));
 						SDL_GetRGB(pixel,surface->format,&tr,&tg,&tb);
 						tr=(r+tr*a)>>8;
 						tg=(g+tg*a)>>8;
 						tb=(b+tb*a)>>8;
-						*((bits)+surface->format->Rshift/8) = tr; 
-						*((bits)+surface->format->Gshift/8) = tg;
-						*((bits)+surface->format->Bshift/8) = tb;
+						*((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = tr; 
+						*((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = tg;
+						*((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = tb;
 						bits+=3;
 					}
 				}
@@ -545,7 +549,7 @@ void SGU_FillRectAlpha(SDL_Surface *surface,int x,int y,int w,int h,SGU_RGBA c)
 						tr=(r+tr*a)>>8;
 						tg=(g+tg*a)>>8;
 						tb=(b+tb*a)>>8;
-						pixel=SDL_MapRGB(surface->format,tr,tg,tb);
+						pixel=SDL_MapSurfaceRGB(surface,tr,tg,tb);
 						*((Uint32 *)(bits)) = (Uint32)pixel;
 						bits+=4;
 					}
@@ -598,7 +602,7 @@ void SGU_HorzLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
 	if (l==0)
 		return;
 
-	bpp = surface->format->BytesPerPixel;
+	bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixels */
@@ -607,7 +611,7 @@ void SGU_HorzLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
         case 1:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint8 *)(bits)) = (Uint8)pixel;
 				bits++;
 			}
@@ -615,7 +619,7 @@ void SGU_HorzLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
         case 2:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint16 *)(bits)) = (Uint16)pixel;
 				bits+=2;
 			}
@@ -625,20 +629,20 @@ void SGU_HorzLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
             Uint8 nr, ng, nb;
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;
 				bits+=3;
             }
             break;
         case 4:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint32 *)(bits)) = (Uint32)pixel;
 				bits+=4;
 			}
@@ -688,7 +692,7 @@ void SGU_VertLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
 	if (l==0)
 		return;
 
-	bpp = surface->format->BytesPerPixel;
+	bpp = SDL_BYTESPERPIXEL(surface->format);
     bits = ((Uint8 *)surface->pixels)+y*surface->pitch+x*bpp;
 
     /* Set the pixels */
@@ -697,7 +701,7 @@ void SGU_VertLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
         case 1:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint8 *)(bits)) = (Uint8)pixel;
 				bits+=surface->pitch;
 			}
@@ -705,7 +709,7 @@ void SGU_VertLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
         case 2:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint16 *)(bits)) = (Uint16)pixel;
 				bits+=surface->pitch;
 			}
@@ -715,20 +719,20 @@ void SGU_VertLineShade(SDL_Surface *surface,Sint16 x,Sint16 y,Sint16 l,SGU_RGBA 
             Uint8 nr, ng, nb;
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
-                nr = (pixel>>surface->format->Rshift)&0xFF;
-                ng = (pixel>>surface->format->Gshift)&0xFF;
-                nb = (pixel>>surface->format->Bshift)&0xFF;
-                *((bits)+surface->format->Rshift/8) = nr; 
-                *((bits)+surface->format->Gshift/8) = ng;
-                *((bits)+surface->format->Bshift/8) = nb;
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+                nr = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Rshift)&0xFF;
+                ng = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Gshift)&0xFF;
+                nb = (pixel>>SDL_GetPixelFormatDetails(surface->format)->Bshift)&0xFF;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Rshift/8) = nr; 
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Gshift/8) = ng;
+                *((bits)+SDL_GetPixelFormatDetails(surface->format)->Bshift/8) = nb;
 				bits+=surface->pitch;
             }
             break;
         case 4:
 			for (n=0;n<(unsigned)l;n++)
 			{
-				pixel = SDL_MapRGB(surface->format, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
+				pixel = SDL_MapSurfaceRGB(surface, (r1*(l-n)+r2*n)/l,  (g1*(l-n)+g2*n)/l,  (b1*(l-n)+b2*n)/l);
                 *((Uint32 *)(bits)) = (Uint32)pixel;
 				bits+=surface->pitch;
 			}
@@ -805,16 +809,9 @@ bool SGU_RegionSaver::SaveRegion(SDL_Surface *surface,int rx,int ry,int rw,int r
 	trect.w=rw;
 	trect.h=rh;
 	if (data)
-		SDL_FreeSurface(data);
+		SDL_DestroySurface(data);
 
-	data=SDL_CreateRGBSurface(SDL_SWSURFACE,
-											rw,
-											rh,
-											surface->format->BitsPerPixel,
-											surface->format->Rmask,
-											surface->format->Gmask,
-											surface->format->Bmask,
-											surface->format->Amask);
+	data=SDL_CreateSurface(rw, rh, surface->format);
 	return (!SDL_BlitSurface(surface,&rect,data,&trect));
 }
 

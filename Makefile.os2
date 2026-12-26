@@ -1,7 +1,9 @@
-# Makefile.os2 -- SnakeMe for ArcaOS/OS2, GCC 9.2/kLIBC + SDL2
+# Makefile.os2 -- SnakeMe for ArcaOS/OS2, GCC 9.2/kLIBC + SDL3
 
 CXX = g++
 RC  = wrc
+CC  = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 
 DEFINES = -DVERSION=\"1.0.0\" -DIS_OS2_HOST
 
@@ -16,25 +18,27 @@ WARNFLAGS = -Wall \
             -Wno-sign-compare \
             -Wno-sequence-point
 
-# -include src/os2compat.h: force-include SDL1->SDL2 shim before every source file
+# -include src/os2compat.h: force-include SDL1->SDL3 shim before every source file
 # -Isrc:        game headers (also where os2compat.h now lives)
 # -ISGU/include: SGU public API
 # -ISGU/src:    SGU internal headers
-# -I/@unixroot/usr/include/SDL2: bare "SDL.h" resolves here
+# -I/@unixroot/usr/include/SDL3: bare "SDL.h" resolves here
 override CXXFLAGS = -O2 -MMD -MP $(WARNFLAGS) \
                     -Isrc \
                     -ISGU/include \
                     -ISGU/src \
                     -I/@unixroot/usr/include \
-                    -I/@unixroot/usr/include/SDL2 \
+                    -I$(SDL3DIR)/sdl3/include \
+                    -I$(SDL3DIR)/addons/mixer/include \
+                    -mstackrealign \
                     -include src/os2compat.h \
                     $(DEFINES) \
                     -std=c++11
 
 LDFLAGS = -Zomf -Zhigh-mem -Zmap
 
-LIBS    = /@unixroot/usr/lib/SDL2_dll.a \
-          /@unixroot/usr/lib/SDL2_mixer_dll.a
+LIBS    = $(SDL3DIR)/addons/out/sdl3mix.a \
+          $(SDL3DIR)/package/out/sdl3.a
 
 TARGET  = snakeme.exe
 
@@ -69,9 +73,15 @@ GAMESRCS = \
     src/StringTable.cpp
 
 SRCS = $(SGUSRCS) $(GAMESRCS)
-OBJS = $(SRCS:.cpp=.obj)
+OBJS = $(SRCS:.cpp=.obj) src/sdl3_mixer_compat.obj
 
-all: $(TARGET)
+all: $(TARGET) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
+
+src/sdl3_mixer_compat.obj: src/sdl3_mixer_compat.c src/sdl3_mixer_compat.h
+	$(CC) -O2 -Wall -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include -c -o $@ $<
 
 snakeme.res: src/snakeme.rc icons/snakeme.ico
 	$(RC) -r -fo=$@ src/snakeme.rc

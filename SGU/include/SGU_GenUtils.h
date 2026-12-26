@@ -54,7 +54,11 @@
 	#include <dirent.h>
 #endif
 
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "SGU_types.h"
 #include "SGU_Sprite.h"
 
@@ -103,7 +107,7 @@ class SGU_RegionSaver
 {
 public:
 	SGU_RegionSaver() { data=NULL; }
-	~SGU_RegionSaver() { if (data) SDL_FreeSurface(data); }
+	~SGU_RegionSaver() { if (data) SDL_DestroySurface(data); }
 	bool IsEmpty() { return (data==NULL); }
 	bool SaveRegion(SDL_Surface *surface,int rx,int ry,int rw,int rh);
 	bool RestaurRegion(SDL_Surface *surface);

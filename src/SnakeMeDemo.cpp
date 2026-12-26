@@ -16,7 +16,7 @@
 #include "SnakeUI.h"
 
 #ifndef NOSOUND
-#include "SDL_mixer.h"
+#include <SDL3_mixer/SDL_mixer.h>
 #endif
 
 
@@ -84,7 +84,7 @@ static Mix_Music *music = NULL;
 const int numbsnd=6;
 Mix_Chunk *sounds[numbsnd];
 int audio_rate = 44100;
-Uint16 audio_format = AUDIO_S16;
+Uint16 audio_format = SDL_AUDIO_S16LE;
 int audio_channels = 2;
 int audio_buffers = 4096;
 List musiclist;
@@ -298,12 +298,12 @@ void DrawBackgroundRect(int x,int y,int w,int h)
 
 void SetDefaultKeys(void)
 {
-	PlayerButtons[1].Adown=SDLK_d;
-	PlayerButtons[1].Aleft=SDLK_s;
-	PlayerButtons[1].Aright=SDLK_f;
-	PlayerButtons[1].Aup=SDLK_e;
-	PlayerButtons[1].Rleft=SDLK_s;
-	PlayerButtons[1].Rright=SDLK_f;
+	PlayerButtons[1].Adown=SDLK_D;
+	PlayerButtons[1].Aleft=SDLK_S;
+	PlayerButtons[1].Aright=SDLK_F;
+	PlayerButtons[1].Aup=SDLK_E;
+	PlayerButtons[1].Rleft=SDLK_S;
+	PlayerButtons[1].Rright=SDLK_F;
 	PlayerButtons[1].Uaction=SDLK_SPACE;
 	PlayerButtons[0].Adown=SDLK_DOWN;
 	PlayerButtons[0].Aleft=SDLK_LEFT;
@@ -315,13 +315,13 @@ void SetDefaultKeys(void)
 }
 void SwapLittleEndianKeys(SButtonMap* PlayerButtons)
 {
-	(*PlayerButtons).Adown=(SDLKey)SDL_SwapLE32((*PlayerButtons).Adown);
-	(*PlayerButtons).Aleft=(SDLKey)SDL_SwapLE32((*PlayerButtons).Aleft);
-	(*PlayerButtons).Aright=(SDLKey)SDL_SwapLE32((*PlayerButtons).Aright);
-	(*PlayerButtons).Aup=(SDLKey)SDL_SwapLE32((*PlayerButtons).Aup);
-	(*PlayerButtons).Rleft=(SDLKey)SDL_SwapLE32((*PlayerButtons).Rleft);
-	(*PlayerButtons).Rright=(SDLKey)SDL_SwapLE32((*PlayerButtons).Rright);
-	(*PlayerButtons).Uaction=(SDLKey)SDL_SwapLE32((*PlayerButtons).Uaction);
+	(*PlayerButtons).Adown=(SDLKey)SDL_Swap32LE((*PlayerButtons).Adown);
+	(*PlayerButtons).Aleft=(SDLKey)SDL_Swap32LE((*PlayerButtons).Aleft);
+	(*PlayerButtons).Aright=(SDLKey)SDL_Swap32LE((*PlayerButtons).Aright);
+	(*PlayerButtons).Aup=(SDLKey)SDL_Swap32LE((*PlayerButtons).Aup);
+	(*PlayerButtons).Rleft=(SDLKey)SDL_Swap32LE((*PlayerButtons).Rleft);
+	(*PlayerButtons).Rright=(SDLKey)SDL_Swap32LE((*PlayerButtons).Rright);
+	(*PlayerButtons).Uaction=(SDLKey)SDL_Swap32LE((*PlayerButtons).Uaction);
 }
 
 void SetControlButtonsNames(void)
@@ -494,7 +494,7 @@ void SnakeGame(void)
 
 	SnakeEngine->ClearArray(ScrInfo);
 
-	SDL_ShowCursor(0);
+	SDL_HideCursor();
 	while (gamerun)
 	{
 		// Wait for timer
@@ -503,7 +503,7 @@ void SnakeGame(void)
 		// Pool events
 		while (SDL_PollEvent(&ev)>0)
 		{
-			if (ev.type==SDL_JOYBUTTONDOWN) // joystick press support
+			if (ev.type==SDL_EVENT_JOYSTICK_BUTTON_DOWN) // joystick press support
 			{
 				// go through all players & configs
 				for (n=0;n<numberofplayingsnakes;n++)
@@ -516,7 +516,7 @@ void SnakeGame(void)
 					}
 				}
 			}
-			else if (ev.type==SDL_JOYAXISMOTION) // joystick motion support
+			else if (ev.type==SDL_EVENT_JOYSTICK_AXIS_MOTION) // joystick motion support
 			{
 				// go through all players & configs
 				for (n=0;n<numberofplayingsnakes;n++)
@@ -556,17 +556,17 @@ void SnakeGame(void)
 					}
 				}
 			}
-			else if (ev.type==SDL_KEYDOWN) // keyboard support
+			else if (ev.type==SDL_EVENT_KEY_DOWN) // keyboard support
 			{
-				if (ev.key.keysym.sym==SDLK_ESCAPE)
+				if (ev.key.key==SDLK_ESCAPE)
 				{
-					SDL_ShowCursor(1);
+					SDL_ShowCursor();
 					if (!SnakeGameMenu())
 					{
 						// we should quit game now
 						return;
 					}
-					SDL_ShowCursor(0);
+					SDL_HideCursor();
 				}
 				else
 				{
@@ -578,26 +578,26 @@ void SnakeGame(void)
 						if (ne<2)
 						{
 							// action
-							if (ev.key.keysym.sym==PlayerButtons[ne].Uaction)
+							if (ev.key.key==PlayerButtons[ne].Uaction)
 								SnakeEngine->GiveOrder(n,Uaction);
 							// relative
 							if (((CUIMultiGfxButton *)(LocalMenu->objects[(id*5)+2]))->GetFrame()==1)
 							{
-								if (ev.key.keysym.sym==PlayerButtons[ne].Rleft)
+								if (ev.key.key==PlayerButtons[ne].Rleft)
 									SnakeEngine->GiveOrder(n,Rleft);
-								if (ev.key.keysym.sym==PlayerButtons[ne].Rright)
+								if (ev.key.key==PlayerButtons[ne].Rright)
 									SnakeEngine->GiveOrder(n,Rright);
 								if (!SnakeEngine->IsUpcoming(n))
 									continue;
 							}
 							// absolute
-							if (ev.key.keysym.sym==PlayerButtons[ne].Adown)
+							if (ev.key.key==PlayerButtons[ne].Adown)
 								SnakeEngine->GiveOrder(n,Adown);
-							if (ev.key.keysym.sym==PlayerButtons[ne].Aleft)
+							if (ev.key.key==PlayerButtons[ne].Aleft)
 								SnakeEngine->GiveOrder(n,Aleft);
-							if (ev.key.keysym.sym==PlayerButtons[ne].Aright)
+							if (ev.key.key==PlayerButtons[ne].Aright)
 								SnakeEngine->GiveOrder(n,Aright);
-							if (ev.key.keysym.sym==PlayerButtons[ne].Aup)
+							if (ev.key.key==PlayerButtons[ne].Aup)
 								SnakeEngine->GiveOrder(n,Aup);							
 						}
 					}
@@ -613,7 +613,7 @@ void SnakeGame(void)
 		// Next game loop
 	}
 	// Show high score
-	SDL_ShowCursor(1);
+	SDL_ShowCursor();
 	DrawBackground();
 	char buf[256];
 	int dx;
@@ -654,7 +654,7 @@ void SnakeGame(void)
 	// wait
 	while (SDL_WaitEvent(&ev) >= 0 )
 	{
-		if (((ev.type==SDL_KEYDOWN)&&(ev.key.keysym.sym==SDLK_RETURN)) || (ev.type==SDL_MOUSEBUTTONDOWN))
+		if (((ev.type==SDL_EVENT_KEY_DOWN)&&(ev.key.key==SDLK_RETURN)) || (ev.type==SDL_EVENT_MOUSE_BUTTON_DOWN))
 			break;
 	}
 }
@@ -922,7 +922,7 @@ void SnakeMainInterface(SDL_Event ev)
 							// Wait for a key NOW
 							while ( SDL_WaitEvent(&ev) >= 0 )
 							{
-								if (ev.type==SDL_KEYDOWN)
+								if (ev.type==SDL_EVENT_KEY_DOWN)
 									break;
 							}
 							// Set the key NOW
@@ -930,46 +930,46 @@ void SnakeMainInterface(SDL_Event ev)
 							switch (destkey)
 							{
 							case 3:
-								PlayerButtons[0].Aleft=ev.key.keysym.sym;
+								PlayerButtons[0].Aleft=ev.key.key;
 								break;
 							case 4:
-								PlayerButtons[0].Aright=ev.key.keysym.sym;
+								PlayerButtons[0].Aright=ev.key.key;
 								break;
 							case 5:
-								PlayerButtons[0].Aup=ev.key.keysym.sym;
+								PlayerButtons[0].Aup=ev.key.key;
 								break;
 							case 6:
-								PlayerButtons[0].Adown=ev.key.keysym.sym;
+								PlayerButtons[0].Adown=ev.key.key;
 								break;
 							case 7:
-								PlayerButtons[0].Rleft=ev.key.keysym.sym;
+								PlayerButtons[0].Rleft=ev.key.key;
 								break;
 							case 8:
-								PlayerButtons[0].Rright=ev.key.keysym.sym;
+								PlayerButtons[0].Rright=ev.key.key;
 								break;
 							case 9:
-								PlayerButtons[0].Uaction=ev.key.keysym.sym;
+								PlayerButtons[0].Uaction=ev.key.key;
 								break;
 							case 10:
-								PlayerButtons[1].Aleft=ev.key.keysym.sym;
+								PlayerButtons[1].Aleft=ev.key.key;
 								break;
 							case 11:
-								PlayerButtons[1].Aright=ev.key.keysym.sym;
+								PlayerButtons[1].Aright=ev.key.key;
 								break;
 							case 12:
-								PlayerButtons[1].Aup=ev.key.keysym.sym;
+								PlayerButtons[1].Aup=ev.key.key;
 								break;
 							case 13:
-								PlayerButtons[1].Adown=ev.key.keysym.sym;
+								PlayerButtons[1].Adown=ev.key.key;
 								break;
 							case 14:
-								PlayerButtons[1].Rleft=ev.key.keysym.sym;
+								PlayerButtons[1].Rleft=ev.key.key;
 								break;
 							case 15:
-								PlayerButtons[1].Rright=ev.key.keysym.sym;
+								PlayerButtons[1].Rright=ev.key.key;
 								break;
 							case 16:
-								PlayerButtons[1].Uaction=ev.key.keysym.sym;
+								PlayerButtons[1].Uaction=ev.key.key;
 								break;
 							}
 							SetControlButtonsNames();
@@ -1276,15 +1276,15 @@ int main( int argc, char* argv[] )
 		}
 		else if (numjoystick==1)
 		{
-			joysticks[0]=SDL_JoystickOpen(0);
+			joysticks[0]=SDL_OpenJoystick(0);
 			joysticks[1]=0;
 			ctrluserchoice->Load("ctrlwho1J.spr",screen->format);
 			//SDL_JoystickEventState(SDL_ENABLE);
 		}
 		else
 		{
-			joysticks[0]=SDL_JoystickOpen(0);
-			joysticks[1]=SDL_JoystickOpen(1);
+			joysticks[0]=SDL_OpenJoystick(0);
+			joysticks[1]=SDL_OpenJoystick(1);
 			ctrluserchoice->Load("ctrlwho2J.spr",screen->format);
 			//SDL_JoystickEventState(SDL_ENABLE);
 		}
@@ -1340,7 +1340,7 @@ int main( int argc, char* argv[] )
 	{
 		switch (event.type) 
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				{
 					run=false;
 				}
@@ -1361,21 +1361,21 @@ int main( int argc, char* argv[] )
 	run=true;
 	while ((run) && (SDL_WaitEvent(&event) >= 0 ))
 	{
-		if ((event.type==SDL_QUIT) ||
-			(event.type==SDL_MOUSEBUTTONDOWN) ||
-			(event.type==SDL_KEYDOWN))
+		if ((event.type==SDL_EVENT_QUIT) ||
+			(event.type==SDL_EVENT_MOUSE_BUTTON_DOWN) ||
+			(event.type==SDL_EVENT_KEY_DOWN))
 			run=false;
 	}
 	
 	// close joysticks
 	if (numjoystick==1)
 	{
-		SDL_JoystickClose(joysticks[0]);
+		SDL_CloseJoystick(joysticks[0]);
 	}
 	else if (numjoystick==2)
 	{
-		SDL_JoystickClose(joysticks[0]);
-		SDL_JoystickClose(joysticks[1]);
+		SDL_CloseJoystick(joysticks[0]);
+		SDL_CloseJoystick(joysticks[1]);
 	}
 
 	// Quit
