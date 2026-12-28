@@ -104,9 +104,30 @@ static inline bool SDL_SetAlpha(SDL_Surface *surface, Uint32 flag, Uint8 alpha)
     return SDL_SetSurfaceBlendMode(surface, SDL_BLENDMODE_NONE);
 }
 
-/* The window is 960x720, the game works in 640x480 */
-#define SNAKEME_TO_LOGICAL_X(v) ((int)((v) * 640 / 960))
-#define SNAKEME_TO_LOGICAL_Y(v) ((int)((v) * 480 / 720))
+/* The game works in 640x480, stretched to the window keeping its shape */
+static inline SDL_Rect snakeme_view(int w, int h)
+{
+    SDL_Rect r;
+    r.w = w;
+    r.h = w * 480 / 640;
+    if (r.h > h) {
+        r.h = h;
+        r.w = h * 640 / 480;
+    }
+    r.x = (w - r.w) / 2;
+    r.y = (h - r.h) / 2;
+    return r;
+}
+
+static inline SDL_Rect snakeme_window_view(void)
+{
+    int w = 960, h = 720;
+    SDL_GetWindowSize(snakeme_window, &w, &h);
+    return snakeme_view(w, h);
+}
+
+#define SNAKEME_TO_LOGICAL_X(v) ((int)(((v) - snakeme_window_view().x) * 640 / snakeme_window_view().w))
+#define SNAKEME_TO_LOGICAL_Y(v) ((int)(((v) - snakeme_window_view().y) * 480 / snakeme_window_view().h))
 
 static inline Uint32 snakeme_GetMouseState(int *x, int *y)
 {
@@ -137,16 +158,37 @@ static inline void snakeme_scale_mouse_event(SDL_Event *ev)
     }
 }
 
+/* Alt+Enter toggles full screen; the game never sees the key */
+static inline bool snakeme_alt_enter(const SDL_Event *ev)
+{
+    if (!ev || ev->type != SDL_EVENT_KEY_DOWN || !(ev->key.mod & SDL_KMOD_ALT) ||
+        (ev->key.key != SDLK_RETURN && ev->key.key != SDLK_KP_ENTER))
+        return false;
+    if (!ev->key.repeat) {
+        SDL_SetWindowFullscreen(snakeme_window,
+            !(SDL_GetWindowFlags(snakeme_window) & SDL_WINDOW_FULLSCREEN));
+        SDL_SyncWindow(snakeme_window);
+        snakeme_update_window();
+    }
+    return true;
+}
+
 static inline bool snakeme_WaitEvent(SDL_Event *ev)
 {
-    bool ret = SDL_WaitEvent(ev);
+    bool ret;
+    do {
+        ret = SDL_WaitEvent(ev);
+    } while (ret && snakeme_alt_enter(ev));
     if (ret) snakeme_scale_mouse_event(ev);
     return ret;
 }
 
 static inline bool snakeme_PollEvent(SDL_Event *ev)
 {
-    bool ret = SDL_PollEvent(ev);
+    bool ret;
+    do {
+        ret = SDL_PollEvent(ev);
+    } while (ret && snakeme_alt_enter(ev));
     if (ret) snakeme_scale_mouse_event(ev);
     return ret;
 }

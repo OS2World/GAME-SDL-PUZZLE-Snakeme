@@ -37,7 +37,10 @@ SDL_Surface *snakeme_logical  = NULL;   /* 640x480 back-buffer; game renders her
 void snakeme_update_window(void)
 {
     SDL_Surface *ws = SDL_GetWindowSurface(snakeme_window);
-    SDL_BlitSurfaceScaled(snakeme_logical, NULL, ws, NULL, SDL_SCALEMODE_NEAREST);
+    SDL_Rect r = snakeme_view(ws->w, ws->h);
+    if (r.x || r.y)
+        SDL_FillSurfaceRect(ws, NULL, 0);
+    SDL_BlitSurfaceScaled(snakeme_logical, NULL, ws, &r, SDL_SCALEMODE_NEAREST);
     SDL_UpdateWindowSurface(snakeme_window);
 }
 #endif
