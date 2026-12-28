@@ -1,5 +1,10 @@
 # SnakeMe
 
+## 1.0.0r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.0.0r3 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
