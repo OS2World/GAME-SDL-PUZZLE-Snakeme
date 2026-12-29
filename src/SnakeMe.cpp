@@ -30,6 +30,7 @@ StringTable lang;
 CUITheme *theme;
 SDL_Surface *ScrInfo;
 #include "sdl3_window_compat.h"
+#include "os2paths.h"
 #ifdef IS_OS2_HOST
 SDL_Window  *snakeme_window   = NULL;
 SDL_Surface *snakeme_logical  = NULL;   /* 640x480 back-buffer; game renders here */
@@ -563,7 +564,7 @@ void LoadPlayerName(void)
 	char temp[256];
 	playerdatainfo d;
 
-	fp=fopen("pname.ctl","rb");
+	fp=fopen(os2_config_file("snakeme", "pname.ctl", "pname.ctl"), "rb");
 	if (fp!=NULL)
 	{
 		for (int n=0;n<8;n++)
@@ -607,7 +608,7 @@ void SavePlayerName(void)
 	char *temp;
 	playerdatainfo d;
 
-	fp=fopen("pname.ctl","wb");
+	fp=fopen(os2_config_file("snakeme", "pname.ctl", "pname.ctl"), "wb");
 	if (fp!=NULL)
 	{
 		for (int n=0;n<8;n++)
@@ -1126,7 +1127,7 @@ void SnakeMainInterface(SDL_Event ev)
 						SnakeMeDraw();
 						SDL_UpdateRect(ScrInfo,0,0,0,0);
 						FILE *fp;
-						fp=fopen("control.ctl","wb");
+						fp=fopen(os2_config_file("snakeme", "control.ctl", "control.ctl"), "wb");
 						if (fp!=NULL)
 						{
 							SwapLittleEndianKeys(&(PlayerButtons[0]));
@@ -1238,7 +1239,7 @@ void SnakeMainInterface(SDL_Event ev)
 						SnakeMeDraw();
 						SDL_UpdateRect(ScrInfo,0,0,0,0);
 						FILE *fp;
-						fp=fopen("options.ctl","wb");
+						fp=fopen(os2_config_file("snakeme", "options.ctl", "options.ctl"), "wb");
 						if (fp!=NULL)
 						{
 							SwapAdvancedOptionsLittleEndian(&AdvancedOptions);
@@ -1660,7 +1661,7 @@ int main( int argc, char* argv[] )
 		UpdateIntroAnim(3,"Setting keys",&bgsaved);
 		// try to load keys
 		FILE *fp;
-		fp=fopen("control.ctl","rb");
+		fp=fopen(os2_config_file("snakeme", "control.ctl", "control.ctl"), "rb");
 		if (fp!=NULL)
 		{
 			fread(PlayerButtons,sizeof(SButtonMap),2,fp);//Here !! zzz
@@ -1692,7 +1693,7 @@ int main( int argc, char* argv[] )
 		// 4
 		UpdateIntroAnim(4,"Setting options",&bgsaved);
 		// try to load advanced options
-		fp=fopen("options.ctl","rb");
+		fp=fopen(os2_config_file("snakeme", "options.ctl", "options.ctl"), "rb");
 		if (fp!=NULL)
 		{
 			fread(&AdvancedOptions,sizeof(SAdvancedOptions),1,fp);
